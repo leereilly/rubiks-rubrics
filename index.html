@@ -43,7 +43,7 @@
   :root {
     --accent: #2ea043;
     --accent-bright: #3fb950;
-    --panel-bg: rgba(18, 22, 30, 0.62);
+    --panel-bg: rgba(19, 29, 34, 0.94);
     --panel-border: rgba(255, 255, 255, 0.10);
     --text: #e6edf3;
     --text-dim: #8b949e;
@@ -66,14 +66,16 @@
     pointer-events: none; user-select: none;
   }
   #title h1 {
-    margin: 0; font-size: 20px; font-weight: 700; letter-spacing: .2px;
+    margin: 0; font-size: clamp(22px, 2.4vw, 36px); font-weight: 720; letter-spacing: -.055em;
     display: flex; align-items: center; gap: 9px;
   }
   #title .dot {
-    width: 11px; height: 11px; border-radius: 3px; background: var(--accent-bright);
-    box-shadow: 0 0 14px var(--accent-bright);
+    width: .85em; height: .85em; border-radius: 4px; background-color: var(--accent);
+    background-image: linear-gradient(90deg, transparent 85%, var(--panel-bg) 85%),
+      linear-gradient(transparent 85%, var(--panel-bg) 85%);
+    background-size: 33.333% 33.333%;
   }
-  #title p { margin: 6px 0 0 20px; font-size: 12.5px; color: var(--text-dim); }
+  #title p { margin: 7px 0 0; font-size: 13px; color: var(--text-dim); }
 
   #hint {
     position: fixed; bottom: 16px; left: 26px; z-index: 10;
@@ -82,15 +84,15 @@
 
   /* ---- Singmaster notation (under the cube) ---- */
   #notation {
-    position: fixed; bottom: 56px; left: 50%; transform: translateX(-50%); z-index: 10;
-    width: min(620px, calc(100vw - 360px));
+    position: fixed; bottom: 48px; left: calc(50% - 150px); transform: translateX(-50%); z-index: 10;
+    width: min(620px, calc(100vw - 340px)); max-height: 26vh; overflow-y: auto;
     background: var(--panel-bg);
     border: 1px solid var(--panel-border);
     border-radius: 14px;
     padding: 12px 16px;
     backdrop-filter: blur(18px) saturate(140%);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
-    box-shadow: 0 14px 40px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.06);
+    box-shadow: 0 4px 20px rgba(15,35,38,.10);
     user-select: none;
   }
   .nt-row { display: flex; align-items: baseline; gap: 10px; }
@@ -108,7 +110,8 @@
   .nt-move { transition: color .15s ease; }
   .nt-move.active {
     color: var(--accent-bright); font-weight: 700;
-    text-shadow: 0 0 10px rgba(63,185,80,.65);
+    background: var(--accent); color: white; border-radius: 3px;
+    box-shadow: 0 0 0 2px var(--accent);
   }
   .nt-caret {
     display: inline-block; width: 1px; margin-left: 1px;
@@ -205,8 +208,18 @@
     padding: 20px 20px 18px;
     backdrop-filter: blur(18px) saturate(140%);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
-    box-shadow: 0 18px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
+    box-shadow: 0 8px 32px rgba(15,35,38,.12);
   }
+  @media (min-width: 641px) {
+    #panel { top: calc(50% + 28px); max-height: calc(100dvh - 100px); overflow-y: auto; }
+  }
+  .panel-title { margin: 0 0 16px; font-size: 20px; letter-spacing: -.04em; }
+  .view-settings { margin: 0 0 14px; }
+  .view-settings summary { cursor: pointer; font-size: 13px; font-weight: 650; padding: 6px 0; }
+  #panel :focus-visible, .switch input:focus-visible + .slider-sw {
+    outline: 2px solid var(--accent-bright); outline-offset: 3px;
+  }
+  .cs-msg:empty { display: none; }
   .group { margin-bottom: 18px; }
   .group:last-child { margin-bottom: 0; }
   .label-row {
@@ -437,7 +450,9 @@
 
   /* ---- Light theme overrides ---- */
   :root[data-theme="light"] {
-    --panel-bg: rgba(255, 255, 255, 0.74);
+    --accent: #187446;
+    --accent-bright: #126841;
+    --panel-bg: rgba(252, 254, 252, 0.94);
     --panel-border: rgba(0, 0, 0, 0.12);
     --text: #1f2328;
     --text-dim: #59636e;
@@ -458,6 +473,8 @@
   [data-theme="light"] .nt-icon:focus-visible { background: rgba(0,0,0,.09); }
   [data-theme="light"] input[type="range"] { background: rgba(0,0,0,.12); }
   [data-theme="light"] .slider-sw { background: rgba(0,0,0,.18); }
+  #playPause { background: var(--accent); color: white; }
+  #playPause:hover { filter: brightness(1.1); }
   [data-theme="light"] code,
   [data-theme="light"] .modal-card code { background: rgba(0,0,0,.07); }
   [data-theme="light"] #footer a:hover { color: #1f2328; }
@@ -952,8 +969,8 @@
   <canvas id="scene"></canvas>
 
   <div id="title">
-    <h1><span class="dot"></span>Rubik's Rubrics</h1>
-    <p>A scrambled cube, solved with style.</p>
+    <h1><span class="dot" aria-hidden="true"></span>Rubik's Rubrics</h1>
+    <p>A 3×3 cube, one turn at a time.</p>
   </div>
   <div id="hint">Drag to orbit · scroll to zoom</div>
 
@@ -1038,20 +1055,11 @@
         </span>
       </span>
     </div>
-    <!-- Speed -->
-    <div class="group">
-      <div class="label-row">
-        <span class="label">Speed</span>
-        <span class="value" id="speedVal">Normal</span>
-      </div>
-      <input type="range" id="speed" min="1" max="10" step="1" value="6" />
-      <div class="scale"><span>Slow</span><span>Fast</span></div>
-    </div>
-
+    <h2 class="panel-title">Solve playback</h2>
     <!-- Timeline -->
     <div class="group">
       <div class="label-row">
-        <span class="label">Timeline</span>
+        <label class="label" for="timeline">Timeline</label>
         <span class="value" id="counter">—</span>
       </div>
       <input type="range" id="timeline" min="0" max="1" step="0.001" value="0" />
@@ -1075,10 +1083,19 @@
       </div>
     </div>
 
-    <div class="divider"></div>
+    <div class="group">
+      <div class="label-row">
+        <label class="label" for="speed">Speed</label>
+        <span class="value" id="speedVal">Normal</span>
+      </div>
+      <input type="range" id="speed" min="1" max="10" step="1" value="6" />
+      <div class="scale"><span>Slow</span><span>Fast</span></div>
+    </div>
 
     <!-- Toggles -->
-    <div class="group" style="margin-bottom:10px;">
+    <div class="divider"></div>
+    <details class="view-settings">
+      <summary>View settings</summary>
       <label class="toggle-row" for="ghToggle">
         <div>
           <div class="t-label">GitHub contributions</div>
@@ -1093,7 +1110,7 @@
         </div>
         <span class="switch"><input type="checkbox" id="rotToggle" checked><span class="slider-sw"></span></span>
       </label>
-    </div>
+    </details>
 
     <div class="divider"></div>
 
@@ -1107,7 +1124,7 @@
         <button class="cs-apply" id="applyScramble">Apply</button>
       </div>
       <div class="cs-msg" id="customMsg" aria-live="polite"></div>
-      <div class="cs-note">Uses <button class="cs-note-link" id="csNoteLink" aria-label="Open Singmaster notation guide" aria-haspopup="dialog">Singmaster notation</button> — hover ? for a quick reference</div>
+      <div class="cs-note"><button class="cs-note-link" id="csNoteLink" aria-label="Open Singmaster notation guide" aria-haspopup="dialog">Singmaster notation guide</button></div>
     </div>
 
     <button class="scramble-btn scan-cta" id="scanCube">
@@ -1359,7 +1376,7 @@
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(
-    new THREE.Vector2(window.innerWidth, window.innerHeight), 0.32, 0.45, 0.85
+    new THREE.Vector2(window.innerWidth, window.innerHeight), 0.09, 0.25, 1.15
   );
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
@@ -1990,6 +2007,10 @@
       camera.zoom = (H - s * 0.5) / (H + s);
       camera.setViewOffset(W, H + s, 0, s, W, H);
       viewOffsetActive = true;
+    } else if (!mqMobile.matches) {
+      camera.zoom = Math.min(1, (W - 315) / (H * 0.62));
+      camera.setViewOffset(W, H, 150, Math.min(55, H * 0.07), W, H);
+      viewOffsetActive = true;
     } else {
       if (viewOffsetActive) { camera.clearViewOffset(); viewOffsetActive = false; }
       camera.aspect = W / H;
@@ -2036,9 +2057,9 @@
     const ctx = c.getContext('2d');
     const g = ctx.createRadialGradient(256, 220, 60, 256, 256, 380);
     if (light) {
-      g.addColorStop(0, '#ffffff');
-      g.addColorStop(0.5, '#e7ecf2');
-      g.addColorStop(1, '#cdd6e0');
+      g.addColorStop(0, '#e6efe9');
+      g.addColorStop(0.5, '#d6e4df');
+      g.addColorStop(1, '#bbcfc9');
     } else {
       g.addColorStop(0, '#1a2433');
       g.addColorStop(0.5, '#0d1320');
